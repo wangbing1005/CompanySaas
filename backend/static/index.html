@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaaS管理系统</title>
+<style>
+:root {
+  --primary: #0066cc; --primary-hover: #0052a3; --primary-light: #e6f2ff;
+  --success: #28a745; --success-light: #d4edda;
+  --danger: #dc3545; --danger-light: #f8d7da;
+  --gray-50: #f8f9fa; --gray-100: #e9ecef; --gray-200: #dee2e6; --gray-300: #ced4da;
+  --gray-600: #6c757d; --gray-800: #343a40; --gray-900: #212529;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08); --shadow-md: 0 4px 12px rgba(0,0,0,.1); --shadow-lg: 0 10px 30px rgba(0,0,0,.15);
+  --radius: 8px; --radius-lg: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: var(--gray-50); color: var(--gray-900); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+header { background: linear-gradient(135deg, #0066cc 0%, #004c99 100%); color: #fff; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-md); }
+header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+header .user { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+header .user span { padding: 6px 12px; background: rgba(255,255,255,.15); border-radius: var(--radius); backdrop-filter: blur(10px); }
+header button { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); color: #fff; padding: 6px 14px; border-radius: var(--radius); cursor: pointer; font-size: 13px; font-weight: 500; transition: all .2s; }
+header button:hover { background: rgba(255,255,255,.3); border-color: rgba(255,255,255,.5); }
+
+nav { background: #fff; border-bottom: 2px solid var(--gray-200); padding: 0 32px; display: flex; gap: 8px; box-shadow: var(--shadow-sm); }
+nav a { padding: 14px 20px; cursor: pointer; color: var(--gray-600); font-size: 14px; font-weight: 500; border-bottom: 3px solid transparent; transition: all .25s; }
+nav a:hover { color: var(--primary); background: var(--gray-50); }
+nav a.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+nav a.admin-only { display: none; }
+
+main { max-width: 1200px; margin: 32px auto; padding: 0 32px; }
+.page { display: none; }
+.page.active { display: block; }
+.card { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 20px; box-shadow: var(--shadow-sm); transition: box-shadow .3s; }
+.card:hover { box-shadow: var(--shadow-md); }
+h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--gray-800); padding-bottom: 12px; border-bottom: 2px solid var(--gray-100); }
+
+label { display: block; font-size: 14px; font-weight: 500; color: var(--gray-800); margin: 14px 0 6px; }
+input, select, textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-300); border-radius: var(--radius); font-size: 14px; font-family: inherit; transition: all .2s; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.row > div { flex: 1; min-width: 200px; }
+
+button, a.btn { display: inline-block; padding: 10px 20px; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .2s; text-decoration: none; line-height: 1.5; }
+button { background: var(--primary); color: #fff; }
+button:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+button.ghost { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+button.ghost:hover { background: var(--primary-light); transform: none; }
+button.sm { padding: 6px 12px; font-size: 13px; }
+button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+.filters { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-end; flex-wrap: wrap; }
+.filters > div { flex: 0 0 auto; min-width: 150px; }
+.hint { font-size: 13px; color: #0066cc; background: var(--primary-light); padding: 10px 14px; border-radius: var(--radius); border-left: 3px solid var(--primary); }
+
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; margin-top: 12px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--gray-200); }
+th { background: var(--gray-50); color: var(--gray-800); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+tr:hover { background: var(--gray-50); }
+tr:last-child td { border-bottom: none; }
+
+.tag { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; background: var(--primary-light); color: var(--primary); }
+.muted { color: var(--gray-600); font-size: 13px; }
+.toast { position: fixed; top: 24px; right: 24px; background: var(--gray-900); color: #fff; padding: 14px 20px; border-radius: var(--radius); font-size: 14px; font-weight: 500; opacity: 0; transition: all .3s; z-index: 999; pointer-events: none; box-shadow: var(--shadow-lg); }
+.toast.show { opacity: 1; }
+
+.auth-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: linear-gradient(135deg, #0066cc 0%, #004c99 50%, #003d7a 100%); padding: 32px; position: relative; overflow: hidden; }
+.auth-wrap::before { content: ''; position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(255,255,255,.1) 0%, transparent 70%); border-radius: 50%; top: -200px; right: -200px; animation: float 20s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(-30px, 30px) rotate(5deg); } }
+.auth-card { background: #fff; border-radius: 20px; padding: 48px 40px; width: 420px; max-width: 92vw; box-shadow: 0 20px 60px rgba(0,0,0,.3); text-align: center; position: relative; z-index: 1; }
+.auth-title { font-size: 26px; font-weight: 700; margin-bottom: 8px; color: var(--gray-900); }
+.auth-sub { font-size: 14px; color: var(--gray-600); margin-bottom: 32px; }
+.auth-box label { display: block; text-align: left; font-size: 14px; font-weight: 500; color: var(--gray-800); margin-bottom: 18px; }
+.auth-box input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-300); border-radius: var(--radius); font-size: 14px; margin-top: 6px; transition: all .2s; }
+.auth-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.auth-submit { width: 100%; padding: 13px; margin-top: 8px; font-size: 15px; font-weight: 600; background: var(--primary); box-shadow: 0 4px 14px rgba(0,102,204,.3); }
+.auth-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,102,204,.4); }
+.auth-switch { font-size: 14px; color: var(--gray-600); margin-top: 20px; }
+.auth-switch a { color: var(--primary); cursor: pointer; font-weight: 600; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+.auth-err { color: var(--danger); font-size: 13px; min-height: 20px; margin-bottom: 8px; text-align: left; background: var(--danger-light); padding: 8px 12px; border-radius: var(--radius); border-left: 3px solid var(--danger); }
+.auth-err:empty { display: none; }
+.auth-tip { color: rgba(255,255,255,.9); font-size: 13px; background: rgba(255,255,255,.1); padding: 10px 16px; border-radius: var(--radius); backdrop-filter: blur(10px); position: relative; z-index: 1; }
+
+[hidden] { display: none !important; }
+@media (max-width: 768px) {
+  header, nav, main { padding-left: 16px; padding-right: 16px; }
+  .card { padding: 20px; }
+  .row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div id="auth-view" hidden>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">SaaS管理系统</div>
+      <div class="auth-sub" id="auth-sub">请登录后使用</div>
+      <form id="login-form" class="auth-box" autocomplete="off">
+        <label>手机号<input type="text" id="login-phone" placeholder="11位手机号" required></label>
+        <label>密码<input type="password" id="login-password" placeholder="请输入密码"></label>
+        <label>或 验证码（MVP 固定：123456）<input type="text" id="login-code" placeholder="选填，填了则用验证码登录"></label>
+        <div class="auth-err" id="login-err"></div>
+        <button type="submit" class="btn btn-primary auth-submit">登录</button>
+        <div class="auth-switch">还没有账号? <a id="to-register">注册</a></div>
+      </form>
+      <form id="register-form" class="auth-box" hidden autocomplete="off">
+        <label>手机号 *<input type="text" id="reg-phone" placeholder="11位手机号" required></label>
+        <label>设置密码 *<input type="password" id="reg-password" placeholder="请设置密码" required></label>
+        <div class="auth-err" id="reg-err"></div>
+        <button type="submit" class="btn btn-primary auth-submit">注册并登录</button>
+        <div class="auth-switch">已有账号? <a id="to-login">返回登录</a></div>
+      </form>
+    </div>
+    <div class="auth-tip">默认管理员：admin / admin123</div>
+  </div>
+</div>
+
+<div id="app-view" hidden>
+<header>
+  <h1>SaaS管理系统 <span style="font-size:12px;opacity:.75;font-weight:400;margin-left:8px">build-h</span></h1>
+  <div class="user">
+    <span id="userLabel">未登录</span>
+    <button class="sm" id="logoutBtn" style="display:none">退出</button>
+  </div>
+</header>
+<nav id="nav">
+  <a data-page="contents" class="active">内容浏览</a>
+  <a data-page="order">我要下单</a>
+  <a data-page="myorders">我的订单</a>
+  <a data-page="admin-users" class="admin-only">用户管理</a>
+  <a data-page="admin-orders" class="admin-only">订单管理</a>
+  <a data-page="admin-contents" class="admin-only">内容管理</a>
+</nav>
+<main id="main"></main>
+</div>
+
+<script src="app.js?v=20260627h"></script>
+</body>
+</html>

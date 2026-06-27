@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 虚拟环境
+.venv/
+venv/
+
+# 环境变量（含数据库密码等敏感信息，切勿提交）
+.env
+backend/.env
+
+# 数据库
+*.sqlite3
+*.db
+
+# IDE
+.idea/
+.vscode/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 用户上传的文件（运行时产生，不纳入版本控制）
+backend/static/uploads/*.txt
+backend/static/uploads/*
+!backend/static/uploads/.gitkeep
+
+# 备份文件
+*.bak
